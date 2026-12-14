@@ -401,3 +401,27 @@ export class Game {
     return simulate(track, type, this.state.research, 0);
   }
 }
+
+window.addEventListener('error', (ev) => {
+  const box = document.getElementById('toasts');
+  if (box) {
+    const el = document.createElement('div');
+    el.className = 'toast err';
+    el.textContent = 'Erreur : ' + ev.message;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  }
+});
+
+const game = new Game();
+window.game = game;
+let lastT = performance.now();
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+  const sdt = dt * game.speed;
+  if (sdt > 0) game.update(sdt);
+  game.world.render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
