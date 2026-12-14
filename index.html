@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Coaster Park</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud-top">
+  <div class="hud-block" id="hud-money" title="Argent du parc">💰 <span>0</span></div>
+  <div class="hud-block" id="hud-guests" title="Visiteurs dans le parc">👥 <span>0</span></div>
+  <div class="hud-block" id="hud-rating" title="Réputation du parc">⭐ <span>0</span></div>
+  <div class="hud-block" id="hud-date" title="Date">📅 <span>Jan An 1</span></div>
+  <div class="hud-block" id="hud-speed" title="Vitesse du temps">
+    <button data-speed="0">⏸</button>
+    <button data-speed="1" class="active">▶</button>
+    <button data-speed="3">▶▶</button>
+    <button data-speed="8">▶▶▶</button>
+  </div>
+  <div class="hud-block">
+    <button id="btn-save">💾 Sauver</button>
+    <button id="btn-load">📂 Charger</button>
+    <button id="btn-help">❓</button>
+  </div>
+</div>
+
+<div id="toolbar">
+  <button class="tool" data-mode="coaster" title="Construire / gérer les montagnes russes">🎢<span>Coasters</span></button>
+  <button class="tool" data-mode="path" title="Construire des chemins">🛤<span>Chemins</span></button>
+  <button class="tool" data-mode="scenery" title="Placer des décors et thèmes">🌳<span>Décor</span></button>
+  <button class="tool" data-mode="facility" title="Boutiques, nourriture, services">🏪<span>Bâtiments</span></button>
+  <button class="tool" data-mode="staff" title="Embaucher du personnel">👷<span>Personnel</span></button>
+  <button class="tool" data-mode="finance" title="Finances du parc">📈<span>Finances</span></button>
+  <button class="tool" data-mode="research" title="Recherche et développement">🔬<span>Recherche</span></button>
+  <button class="tool" data-mode="park" title="Parc : entrée, terrain, évaluation">🏞<span>Parc</span></button>
+</div>
+
+<div id="panel" class="hidden">
+  <div id="panel-header">
+    <span id="panel-title">Panneau</span>
+    <button id="panel-close">✕</button>
+  </div>
+  <div id="panel-body"></div>
+</div>
+
+<div id="editor-panel" class="hidden">
+  <div id="editor-header">
+    <span>🎢 Éditeur de montagnes russes</span>
+    <button id="editor-close">✕</button>
+  </div>
+  <div id="editor-body">
+    <div id="editor-type"></div>
+    <div id="editor-pieces"></div>
+    <div id="editor-train"></div>
+    <div id="editor-stats"></div>
+    <div id="editor-actions"></div>
+  </div>
+</div>
+
+<div id="ride-info" class="hidden"></div>
+<div id="toasts"></div>
+<div id="tooltip" class="hidden"></div>
+
+<div id="help-modal" class="hidden">
+  <div id="help-box">
+    <h2>Ultimate Coaster Park — Aide</h2>
+    <ul>
+      <li><b>Objectif :</b> construire le meilleur parc de montagnes russes du monde.</li>
+      <li><b>Caméra :</b> clic droit = rotation, molette = zoom, ZQSD/flèches = déplacement.</li>
+      <li><b>Coasters :</b> ouvrez l'éditeur, choisissez un type, ajoutez des sections (lift, descentes, loopings, vrilles...), observez les stats en temps réel, testez, puis ouvrez.</li>
+      <li><b>Chaque coaster</b> doit démarrer par une gare et comporter un lift ou un lancement.</li>
+      <li><b>Visiteurs :</b> reliez les gares et boutiques aux chemins, sinon personne ne vient.</li>
+      <li><b>Personnel :</b> nettoyeurs (propreté), mécaniciens (pannes), sécurité, techniciens (vitesse d'entretien), gestionnaires (recherche).</li>
+      <li><b>Recherche :</b> débloquez nouveaux types de coasters, trains, sécurité et décors.</li>
+      <li><b>Finances :</b> ajustez le prix d'entrée et les prix des attractions, empruntez si besoin.</li>
+      <li><b>Terrain :</b> achetez des extensions dans l'onglet Parc.</li>
+      <li><b>Échap</b> annule l'outil en cours.</li>
+    </ul>
+    <button id="help-close">Compris !</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
