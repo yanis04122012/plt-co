@@ -1,10 +1,11 @@
 {
-  "name": "ultimate-coaster-park",
-  "version": "0.1.0",
+  "name": "plt-co-launcher",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Jeu de gestion de parc de montagnes russes en 3D (Three.js)",
+  "description": "Launcher PLT CO avec mise à jour automatique depuis le dépôt",
   "scripts": {
-    "start": "python3 -m http.server 8000 || npx serve ."
+    "start": "python3 -m http.server 8000 || npx serve .",
+    "test": "node --test tests/*.test.mjs"
   }
 }

@@ -1,47 +1,49 @@
-# plt-co — Ultimate Coaster Park
+# PLT CO — Launcher
 
-Jeu de gestion de parc d'attractions 3D centré exclusivement sur les montagnes russes, inspiré de Planet Coaster 2.
+Launcher avec **mise à jour automatique** : au démarrage, il vérifie la version publiée
+dans ce dépôt (`manifest.json`), télécharge les fichiers modifiés et les met en cache
+local. Aucune réinstallation manuelle n'est nécessaire — il suffit de pousser une
+nouvelle version dans le dépôt.
 
-## Lancer le jeu
-
-Aucun build nécessaire. Trois options :
+## Lancer le launcher
 
 ```bash
-# Option 1 : serveur local Python
 python3 -m http.server 8000
 # puis ouvrir http://localhost:8000
-
-# Option 2 : serveur local Node
-npx serve .
-
-# Option 3 : GitHub Pages (Settings > Pages > branche main)
 ```
 
-## Fonctionnalités
+Ou activer GitHub Pages (Settings > Pages > branche `main`) : le launcher sera
+accessible en ligne et se mettra à jour tout seul à chaque publication.
 
-- Éditeur de montagnes russes point par point (bosses, loopings, vrilles, hélices, chutes verticales, virages inclinés, lancements, freins, lift chain)
-- 10 types de montagnes russes avec prix, contraintes et possibilités propres
-- Physique temps réel : vitesse max/moyenne, forces G, intensité, sensations, nausée, durée, capacité horaire, sécurité
-- Trains multiples configurables (nombre de wagons, nombre de trains, couleurs)
-- Test des montagnes russes avant ouverture
-- Gestion financière : billetterie, prix des attractions, salaires, entretien, emprunts, statistiques
-- 5 métiers d'employés (techniciens, mécaniciens, sécurité, nettoyeurs, gestionnaires)
-- Simulation de visiteurs avec besoins, préférences, files d'attente et évaluation
-- Construction libre : chemins, décors, bâtiments, bancs, poubelles, éclairage, sanitaires, boutiques, restaurants
-- 7 thèmes décoratifs
-- Arbre de recherche et développement
-- Extension du terrain
-- Sauvegarde/chargement (localStorage)
+> Le protocole `file://` bloque les téléchargements : utilisez un serveur HTTP.
 
-## Stack
+## Fonctionnement
 
-Three.js (ES modules via CDN, importmap), JavaScript vanilla, HTML/CSS. Aucune dépendance npm à installer.
+1. Le launcher récupère `manifest.json?nocache=…` (version, liste des fichiers, notes).
+2. Si la version diffère du cache local (`localStorage`), il télécharge chaque fichier
+   avec une barre de progression et journal.
+3. Hors ligne, il démarre sur la version en cache.
+4. Le bouton **JOUER** injecte les fichiers en cache (scripts puis CSS) et appelle
+   `window.PLT_GAME.mount(root)`.
 
-## Contrôles
+## Publier une mise à jour
 
-- Clic gauche : sélectionner / placer
-- Clic droit maintenu : rotation caméra
-- Molette : zoom
-- ZQSD / flèches : déplacer la caméra
-- Échap : annuler l'outil en cours
-- R : rotation de l'objet à placer
+1. Modifier les fichiers du contenu (ex. `game/main.js`) ou en ajouter.
+2. Lister les fichiers dans `manifest.json` et **incrémenter `version`**.
+3. Pousser sur `main` : le launcher des utilisateurs se mettra à jour automatiquement
+   au prochain démarrage.
+
+## Structure
+
+```
+index.html            # le launcher (autonome)
+manifest.json         # version + fichiers à charger + notes de version
+game/main.js          # contenu chargé par le launcher (point d'entrée PLT_GAME)
+tests/                # tests Node (npm test)
+```
+
+## Tests
+
+```bash
+npm test
+```

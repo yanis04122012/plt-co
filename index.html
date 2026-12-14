@@ -3,94 +3,250 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ultimate Coaster Park</title>
-<link rel="stylesheet" href="css/style.css">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+<title>PLT CO — Launcher</title>
+<style>
+  :root {
+    --bg: #0b0e14; --bg2: #131824; --panel: #1a2130; --panel2: #222c40;
+    --border: #2e3950; --text: #e8ecf4; --muted: #93a0b8;
+    --accent: #39d98a; --accent2: #7af0b6; --danger: #e05252;
   }
-}
-</script>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 70% -10%, #1a2a3f 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: "Segoe UI", system-ui, sans-serif; padding: 24px;
+  }
+  .launcher {
+    width: 640px; max-width: 96vw; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; box-shadow: 0 18px 60px rgba(0,0,0,.5);
+  }
+  .banner {
+    height: 150px; position: relative; display: flex; align-items: flex-end; padding: 18px;
+    background: linear-gradient(135deg, #14273b 0%, #0f1a2c 60%, #122036 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .banner::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(220px 90px at 80% 20%, rgba(57,217,138,.18), transparent 70%),
+      radial-gradient(260px 120px at 15% 85%, rgba(64,140,255,.15), transparent 70%);
+  }
+  .banner h1 { font-size: 30px; letter-spacing: 1px; z-index: 1; }
+  .banner h1 span { color: var(--accent); }
+  .banner .sub { color: var(--muted); font-size: 13px; z-index: 1; }
+  .body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 999px;
+    padding: 4px 12px; font-size: 12.5px; color: var(--muted);
+  }
+  .badge b { color: var(--text); }
+  .badge.up { border-color: var(--accent); color: var(--accent2); }
+  .progress-wrap { display: none; }
+  .progress-wrap.on { display: block; }
+  .progress-bar { height: 10px; background: var(--bg2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s; }
+  .progress-label { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .log {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--muted);
+    padding: 10px 12px; height: 140px; overflow-y: auto; line-height: 1.55;
+  }
+  .log .ok { color: var(--accent2); }
+  .log .err { color: #ff9d9d; }
+  .actions { display: flex; gap: 10px; }
+  button {
+    cursor: pointer; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); padding: 11px 18px; font-size: 15px;
+  }
+  button:hover { border-color: var(--accent); }
+  #play {
+    flex: 1; background: linear-gradient(135deg, #2aa96f, #39d98a); border: none;
+    color: #04160c; font-weight: 700; font-size: 16px; letter-spacing: .5px;
+  }
+  #play:disabled { opacity: .4; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  #game-root { position: fixed; inset: 0; background: var(--bg); z-index: 100; }
+  footer { text-align: center; color: var(--muted); font-size: 11.5px; padding: 0 18px 16px; }
+  a { color: var(--accent2); }
+</style>
 </head>
 <body>
-<div id="game"></div>
-
-<div id="hud-top">
-  <div class="hud-block" id="hud-money" title="Argent du parc">💰 <span>0</span></div>
-  <div class="hud-block" id="hud-guests" title="Visiteurs dans le parc">👥 <span>0</span></div>
-  <div class="hud-block" id="hud-rating" title="Réputation du parc">⭐ <span>0</span></div>
-  <div class="hud-block" id="hud-date" title="Date">📅 <span>Jan An 1</span></div>
-  <div class="hud-block" id="hud-speed" title="Vitesse du temps">
-    <button data-speed="0">⏸</button>
-    <button data-speed="1" class="active">▶</button>
-    <button data-speed="3">▶▶</button>
-    <button data-speed="8">▶▶▶</button>
+  <div class="launcher" id="launcher">
+    <div class="banner">
+      <div>
+        <h1>PLT <span>CO</span></h1>
+        <div class="sub">Launcher — mise à jour automatique</div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <span class="badge">Version installée : <b id="ver-installed">—</b></span>
+        <span class="badge" id="ver-remote-wrap" style="display:none">Dernière version : <b id="ver-remote">—</b></span>
+        <span class="badge" id="status-badge">Vérification…</span>
+      </div>
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label">Téléchargement…</div>
+      </div>
+      <div class="log" id="log"></div>
+      <div class="actions">
+        <button id="play" disabled>▶ JOUER</button>
+        <button id="refresh" title="Forcer la vérification des mises à jour">⟳ Vérifier</button>
+      </div>
+    </div>
+    <footer id="footer-note">Le launcher récupère automatiquement la dernière version publiée dans ce dépôt.</footer>
   </div>
-  <div class="hud-block">
-    <button id="btn-save">💾 Sauver</button>
-    <button id="btn-load">📂 Charger</button>
-    <button id="btn-help">❓</button>
-  </div>
-</div>
+  <div id="game-root" class="hidden"></div>
+<script>
+"use strict";
+/* ================================================================
+   PLT CO Launcher — mise à jour automatique
+   1. Au démarrage, récupère manifest.json (version, fichiers, notes).
+   2. Si la version diffère du cache local, télécharge chaque fichier
+      et le stocke dans localStorage (barre de progression).
+   3. Hors ligne : utilise le cache. Bouton JOUER : injecte le code.
+   ================================================================ */
+const MANIFEST_URL = "manifest.json";
+const LS_FILES = "pltco.files";
+const LS_VERSION = "pltco.version";
+const LS_CHECKED = "pltco.checked";
 
-<div id="toolbar">
-  <button class="tool" data-mode="coaster" title="Construire / gérer les montagnes russes">🎢<span>Coasters</span></button>
-  <button class="tool" data-mode="path" title="Construire des chemins">🛤<span>Chemins</span></button>
-  <button class="tool" data-mode="scenery" title="Placer des décors et thèmes">🌳<span>Décor</span></button>
-  <button class="tool" data-mode="facility" title="Boutiques, nourriture, services">🏪<span>Bâtiments</span></button>
-  <button class="tool" data-mode="staff" title="Embaucher du personnel">👷<span>Personnel</span></button>
-  <button class="tool" data-mode="finance" title="Finances du parc">📈<span>Finances</span></button>
-  <button class="tool" data-mode="research" title="Recherche et développement">🔬<span>Recherche</span></button>
-  <button class="tool" data-mode="park" title="Parc : entrée, terrain, évaluation">🏞<span>Parc</span></button>
-</div>
+const $ = (s) => document.querySelector(s);
+const gameRoot = $("#game-root");
+let manifest = null;
+let ready = false;
 
-<div id="panel" class="hidden">
-  <div id="panel-header">
-    <span id="panel-title">Panneau</span>
-    <button id="panel-close">✕</button>
-  </div>
-  <div id="panel-body"></div>
-</div>
+function log(msg, kind) {
+  const line = document.createElement("div");
+  if (kind) line.className = kind;
+  const t = new Date().toLocaleTimeString("fr-FR");
+  line.textContent = "[" + t + "] " + msg;
+  const box = $("#log");
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+function setBadge(txt, up) {
+  const b = $("#status-badge");
+  b.textContent = txt;
+  b.classList.toggle("up", !!up);
+}
+function setProgress(pct, label) {
+  const wrap = $("#progress-wrap");
+  wrap.classList.add("on");
+  $("#progress-fill").style.width = Math.round(pct) + "%";
+  $("#progress-label").textContent = label || "Téléchargement…";
+}
+function hideProgress() { $("#progress-wrap").classList.remove("on"); }
 
-<div id="editor-panel" class="hidden">
-  <div id="editor-header">
-    <span>🎢 Éditeur de montagnes russes</span>
-    <button id="editor-close">✕</button>
-  </div>
-  <div id="editor-body">
-    <div id="editor-type"></div>
-    <div id="editor-pieces"></div>
-    <div id="editor-train"></div>
-    <div id="editor-stats"></div>
-    <div id="editor-actions"></div>
-  </div>
-</div>
+function cachedVersion() { return localStorage.getItem(LS_VERSION); }
+function cachedFiles() {
+  try { return JSON.parse(localStorage.getItem(LS_FILES) || "{}"); }
+  catch (e) { return {}; }
+}
+function saveCache(version, files) {
+  localStorage.setItem(LS_VERSION, version);
+  localStorage.setItem(LS_FILES, JSON.stringify(files));
+  localStorage.setItem(LS_CHECKED, String(Date.now()));
+}
 
-<div id="ride-info" class="hidden"></div>
-<div id="toasts"></div>
-<div id="tooltip" class="hidden"></div>
+async function fetchManifest() {
+  const res = await fetch(MANIFEST_URL + "?nocache=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error("manifest introuvable (HTTP " + res.status + ")");
+  const m = await res.json();
+  if (!m.version || !Array.isArray(m.files)) throw new Error("manifest.json invalide");
+  return m;
+}
+async function fetchFile(path) {
+  const res = await fetch(path + "?nocache=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error(path + " (HTTP " + res.status + ")");
+  return res.text();
+}
 
-<div id="help-modal" class="hidden">
-  <div id="help-box">
-    <h2>Ultimate Coaster Park — Aide</h2>
-    <ul>
-      <li><b>Objectif :</b> construire le meilleur parc de montagnes russes du monde.</li>
-      <li><b>Caméra :</b> clic droit = rotation, molette = zoom, ZQSD/flèches = déplacement.</li>
-      <li><b>Coasters :</b> ouvrez l'éditeur, choisissez un type, ajoutez des sections (lift, descentes, loopings, vrilles...), observez les stats en temps réel, testez, puis ouvrez.</li>
-      <li><b>Chaque coaster</b> doit démarrer par une gare et comporter un lift ou un lancement.</li>
-      <li><b>Visiteurs :</b> reliez les gares et boutiques aux chemins, sinon personne ne vient.</li>
-      <li><b>Personnel :</b> nettoyeurs (propreté), mécaniciens (pannes), sécurité, techniciens (vitesse d'entretien), gestionnaires (recherche).</li>
-      <li><b>Recherche :</b> débloquez nouveaux types de coasters, trains, sécurité et décors.</li>
-      <li><b>Finances :</b> ajustez le prix d'entrée et les prix des attractions, empruntez si besoin.</li>
-      <li><b>Terrain :</b> achetez des extensions dans l'onglet Parc.</li>
-      <li><b>Échap</b> annule l'outil en cours.</li>
-    </ul>
-    <button id="help-close">Compris !</button>
-  </div>
-</div>
+async function update(silent) {
+  setBadge("Vérification…");
+  try {
+    const remote = await fetchManifest();
+    manifest = remote;
+    $("#ver-remote-wrap").style.display = "inline-block";
+    $("#ver-remote").textContent = remote.version;
+    const local = cachedVersion();
+    $("#ver-installed").textContent = local || "aucune";
+    if (local === remote.version && !silent) {
+      setBadge("À jour ✓", true);
+      log("Déjà à jour (version " + remote.version + ").", "ok");
+      ready = true;
+      $("#play").disabled = !cachedFiles()[remote.files[0]];
+      return;
+    }
+    if (local !== remote.version) {
+      log("Nouvelle version disponible : " + remote.version + (local ? " (actuelle : " + local + ")" : "") + ".");
+      log(remote.changelog ? "Notes : " + remote.changelog : "");
+    }
+    const files = {};
+    const total = remote.files.length;
+    for (let i = 0; i < total; i++) {
+      const p = remote.files[i];
+      setProgress((i / total) * 100, "Téléchargement " + (i + 1) + "/" + total + " — " + p);
+      files[p] = await fetchFile(p);
+      log("✓ " + p + " (" + files[p].length + " octets)", "ok");
+    }
+    setProgress(100, "Terminé.");
+    saveCache(remote.version, files);
+    $("#ver-installed").textContent = remote.version;
+    setBadge("À jour ✓", true);
+    log("Mise à jour installée : version " + remote.version + ".", "ok");
+    ready = true;
+    $("#play").disabled = false;
+    setTimeout(hideProgress, 900);
+  } catch (err) {
+    const local = cachedVersion();
+    if (local) {
+      setBadge("Hors ligne — cache utilisé", false);
+      log("Impossible de vérifier les mises à jour : " + err.message, "err");
+      log("Version en cache " + local + " disponible pour jouer.", "ok");
+      manifest = { version: local, files: Object.keys(cachedFiles()) };
+      ready = true;
+      $("#play").disabled = false;
+    } else {
+      setBadge("Erreur", false);
+      log("Erreur : " + err.message, "err");
+      log("Servez le dossier via un serveur HTTP (python3 -m http.server) ou GitHub Pages — le protocole file:// bloque les téléchargements.", "err");
+      $("#play").disabled = true;
+    }
+  }
+}
 
-<script type="module" src="js/main.js"></script>
+function play() {
+  const files = cachedFiles();
+  const list = manifest && manifest.files ? manifest.files : Object.keys(files);
+  if (!list.length || !files[list[0]]) { log("Aucun contenu installé.", "err"); return; }
+  log("Lancement de la version " + (manifest ? manifest.version : cachedVersion()) + "…", "ok");
+  for (const p of list) {
+    const code = files[p];
+    if (!code) continue;
+    if (p.endsWith(".css")) {
+      const style = document.createElement("style");
+      style.textContent = code;
+      document.head.appendChild(style);
+    } else {
+      const script = document.createElement("script");
+      script.textContent = code + "\n//# sourceURL=" + p;
+      document.body.appendChild(script);
+    }
+  }
+  if (window.PLT_GAME && typeof window.PLT_GAME.mount === "function") {
+    gameRoot.classList.remove("hidden");
+    window.PLT_GAME.mount(gameRoot);
+  } else {
+    log("Contenu chargé, mais aucun point d'entrée window.PLT_GAME.mount trouvé.", "err");
+  }
+}
+
+$("#play").addEventListener("click", play);
+$("#refresh").addEventListener("click", () => { log("Vérification forcée…"); update(false); });
+
+update(false);
+</script>
 </body>
 </html>
