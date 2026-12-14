@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "files": [
+    "game/main.js"
+  ],
+  "changelog": "Première version du launcher : mise à jour automatique depuis le dépôt."
+}
