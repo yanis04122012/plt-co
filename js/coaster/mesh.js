@@ -84,19 +84,22 @@ export function buildTrackMesh(track, type, ghost = false) {
     const last = stationSamples[stationSamples.length - 1];
     const mid = stationSamples[Math.floor(stationSamples.length / 2)];
     const len = first.p.distanceTo(last.p) + 6;
+    const right = new THREE.Vector3().crossVectors(mid.f, mid.u).normalize();
+    const basis = new THREE.Matrix4().makeBasis(mid.f.clone().normalize(), mid.u.clone().normalize(), right);
+    const stationQuat = new THREE.Quaternion().setFromRotationMatrix(basis);
     const platform = new THREE.Mesh(new THREE.BoxGeometry(len, 0.5, 4), stMat);
     platform.position.copy(mid.p).addScaledVector(mid.u, -0.9);
-    platform.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), mid.f, mid.u));
-    platform.rotateX(Math.PI / 2);
+    platform.quaternion.copy(stationQuat);
     group.add(platform);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(len, 0.25, 6), roofMat);
     roof.position.copy(mid.p).addScaledVector(mid.u, 3.2);
-    roof.quaternion.copy(platform.quaternion);
+    roof.quaternion.copy(stationQuat);
     group.add(roof);
     for (const t of [-0.4, 0, 0.4]) {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.4, 5), stMat);
       const sp = stationSamples[Math.floor(stationSamples.length * (0.5 + t))];
       pole.position.copy(sp.p).addScaledVector(sp.u, 1.6);
+      pole.quaternion.copy(stationQuat);
       group.add(pole);
     }
   }

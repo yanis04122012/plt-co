@@ -19,6 +19,7 @@ export function fmtDur(s) {
 export const MONTHS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
 export function fmtDate(day) {
+  day = Math.floor(day);
   const y = Math.floor(day / 336) + 1;
   const dpy = day % 336;
   const m = Math.floor(dpy / 28);
