@@ -64,27 +64,21 @@ const BRANCHES = ['main', 'vibe/ultimate-coaster-park-fcd84a'];
 
 const $ = (id) => document.getElementById(id);
 let currentSha = null;
-let pendingSha = null;
 let ready = false;
 
 function setStatus(t) { $('status').textContent = t; }
 
-async function latestSha() {
-  for (const br of BRANCHES) {
-    try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/commits/${br}`, { cache: 'no-store' });
-      if (!r.ok) continue;
-      const j = await r.json();
-      if (j && j.sha) return { sha: j.sha, date: j.commit && j.commit.committer ? j.commit.committer.date : '', branch: br };
-    } catch (e) { /* branche suivante */ }
-  }
-  throw new Error('GitHub injoignable');
+async function branchSha(br) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/commits/${br}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('branche indisponible');
+  const j = await r.json();
+  return { sha: j.sha, date: j.commit && j.commit.committer ? j.commit.committer.date : '', branch: br };
 }
 
 async function loadVersion(sha) {
   const base = `https://cdn.jsdelivr.net/gh/${REPO}@${sha}/`;
   const r = await fetch(base + 'index.html', { cache: 'no-store' });
-  if (!r.ok) throw new Error('index.html introuvable sur GitHub');
+  if (!r.ok) throw new Error('jeu introuvable sur cette branche');
   let html = await r.text();
   const tag = `<base href="${base}">`;
   if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, (m) => m + tag);
@@ -98,26 +92,41 @@ async function loadVersion(sha) {
 async function checkForUpdate(auto) {
   try {
     if (!auto) setStatus('Recherche de mise à jour…');
-    const { sha, date, branch } = await latestSha();
-    pendingSha = sha;
-    const short = sha.slice(0, 7);
-    $('verTxt').textContent = 'version : ' + short + (date ? ' · ' + new Date(date).toLocaleDateString('fr-FR') : '') + ' · branche ' + branch;
-    if (ready && sha === currentSha) {
+    let info = null, loaded = false;
+    for (const br of BRANCHES) {
+      let bi;
+      try { bi = await branchSha(br); } catch (e) { continue; }
+      try {
+        setStatus('Téléchargement de la version ' + bi.sha.slice(0, 7) + '…');
+        await loadVersion(bi.sha);
+        info = bi; loaded = true;
+        break;
+      } catch (e) {
+        if (!info) info = bi;
+      }
+    }
+    if (!loaded && !info) throw new Error('GitHub injoignable');
+    const short = info.sha.slice(0, 7);
+    $('verTxt').textContent = 'version : ' + short + (info.date ? ' · ' + new Date(info.date).toLocaleDateString('fr-FR') : '') + ' · branche ' + info.branch;
+    if (!loaded) {
+      $('err').style.display = 'block';
+      $('err').textContent = 'Le jeu n\'est pas encore publié sur main. Fusionne la Pull Request #1 sur GitHub (bouton "Merge pull request"), puis clique ⟳ MàJ.';
+      setStatus('En attente de publication');
+      return;
+    }
+    if (ready && info.sha === currentSha) {
       setStatus('Déjà à jour ✔');
       return;
     }
     if (!ready) {
-      setStatus('Téléchargement de la version ' + short + '…');
-      await loadVersion(sha);
-      currentSha = sha;
+      currentSha = info.sha;
       ready = true;
       $('spin').style.display = 'none';
       $('playBtn').style.display = 'block';
       setStatus('Prêt ! Clique sur JOUER (connexion internet requise).');
     } else {
       setStatus('Nouvelle version ' + short + ' disponible — rechargement…');
-      await loadVersion(sha);
-      currentSha = sha;
+      currentSha = info.sha;
       setStatus('À jour ✔');
     }
   } catch (e) {
